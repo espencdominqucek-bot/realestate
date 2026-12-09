@@ -1,16 +1,21 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f7f3">
-<meta name="description" content="Генератор поисковых запросов недвижимости для США и ЕС с Facebook-ссылками, фильтрами и экспортом.">
-<title>EstateReach — генератор запросов недвижимости</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f7f3"><title>EstateReach — генератор недвижимости</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#f6f7f3}body{overflow:hidden}.generator{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#f6f7f3}
+:root{--ink:#17231e;--muted:#758079;--paper:#f6f7f3;--line:#e6e9e3;--green:#235c45;--card:#fff}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}.shell{max-width:1180px;margin:auto;padding:24px}.top,.controls,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:19px;font-weight:800}.top a{color:var(--green)}h1{font-size:clamp(28px,5vw,42px);margin:24px 0 16px}.controls{justify-content:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}.control{display:grid;gap:5px;min-width:190px}.control label{font-size:12px;font-weight:700}.control select,.control input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit}.btn{padding:10px 14px;border:0;border-radius:9px;background:var(--green);color:#fff;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}.btn.secondary{background:#fff;border:1px solid var(--line);color:var(--green)}.btn:disabled{opacity:.5}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:14px;padding:16px}.stats{font-weight:700}.table-wrap{overflow:auto;max-height:58vh;margin-top:12px}table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{position:sticky;top:0;background:#f7f9f6}.query{min-width:260px}.history-list{display:grid;gap:8px;margin-top:12px}.history-item{border:1px solid var(--line);border-radius:9px;padding:10px}.hidden{display:none!important}@media(max-width:650px){.shell{padding:16px}.controls{display:grid}.control{min-width:0}.table-wrap{max-height:none}}
 </style>
 </head>
-<body>
-<iframe class="generator" src="/bulk-queries" title="Генератор поисковых запросов недвижимости США и ЕС" allow="clipboard-read; clipboard-write"></iframe>
-</body>
-</html>
+<body><main class="shell"><header class="top"><div class="brand">⌂ EstateReach</div><nav><a href="/">Главная</a> · <a href="/queries">Конструктор запросов</a> · <a href="/history">История недвижимости</a></nav></header>
+<h1>Генератор запросов недвижимости</h1>
+<div class="controls">
+<div class="control"><label for="region">Регион</label><select id="region"><option value="US">США</option><option value="EU">ЕС</option><option value="all">США + ЕС</option></select></div>
+<div class="control" id="states-wrap"><label for="states">Штаты США (пусто — все 50)</label><select id="states" multiple></select></div>
+<div class="control" id="cities-wrap"><label for="cities">Города / агломерации</label><select id="cities" multiple></select></div>
+<div class="control hidden" id="countries-wrap"><label for="countries">Страны ЕС</label><select id="countries" multiple></select></div>
+<div class="control"><label for="category">Тип недвижимости</label><select id="category"><option value="all">Вся недвижимость</option><option value="rent">Аренда</option><option value="sale">Покупка / продажа</option><option value="commercial">Коммерческая</option><option value="rooms">Комнаты</option></select></div>
+<div class="control"><label for="output">Тип выдачи</label><select id="output"><option value="groups">Facebook — группы</option><option value="posts">Facebook — посты</option><option value="google">Google — поиск</option><option value="query">Только запрос</option></select></div>
+<button class="btn" id="generate">Сгенерировать</button></div>
+<section class="panel"><div class="actions"><div class="stats" id="stats">Выберите регион и нажмите «Сгенерировать».</div><div class="actions"><button class="btn secondary" id="copy-links" disabled>Копировать ссылки</button><button class="btn secondary" id="csv" disabled>Экспорт CSV</button><button class="btn secondary" id="txt" disabled>Экспорт TXT</button></div></div><div class="table-wrap"><table><thead><tr><th>Локация</th><th>Запрос</th><th>Ссылка</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="panel"><div class="actions"><h2>История генераций</h2><a class="btn secondary" href="/history">Открыть историю полностью</a><button class="btn secondary" id="clear-history">Очистить</button></div><div class="history-list" id="history"></div></section>
+</main><script src="/bulk-generator.js" defer></script></body></html>
