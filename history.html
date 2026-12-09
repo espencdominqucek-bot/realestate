@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7f3">
-  <title>Generated listing history — EstateReach</title>
+  <title>История запросов недвижимости — EstateReach</title>
   <style>
     :root{color-scheme:light;--ink:#17231e;--muted:#758079;--paper:#f6f7f3;--line:#e6e9e3;--green:#235c45;--card:#fff}
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -14,12 +14,12 @@
 </head>
 <body>
   <main>
-    <header class="top"><a class="brand" href="/">⌂ EstateReach</a><a href="/parser-AI-realestate-main/bulk-queries.html">Back to generator</a></header>
-    <h1>Generated listing history</h1>
-    <p class="intro muted">Review the saved search-query results from this browser. Each run keeps up to 30 example rows; the count shows the full number generated.</p>
-    <div class="actions"><h2 id="count">Loading history…</h2><button class="button danger" id="clear" type="button">Clear history</button></div>
+    <header class="top"><a class="brand" href="/">⌂ EstateReach</a><a href="/parser-AI-realestate-main/bulk-queries.html">Назад к генератору</a></header>
+    <h1>История запросов недвижимости</h1>
+    <p class="intro muted">Сохранённые результаты поиска в этом браузере. Для каждой строки показаны локация со штатом/страной, запрос и ссылки на поиск групп и публикаций Facebook.</p>
+    <div class="actions"><h2 id="count">Загрузка истории…</h2><button class="button danger" id="clear" type="button">Очистить историю</button></div>
     <section id="history" aria-live="polite"></section>
-    <p class="notice">History is stored locally in this browser and is not shared across devices. The generator retains up to 15 runs and saves a 30-row preview for each run.</p>
+    <p class="notice">История хранится только в этом браузере. Генератор сохраняет до 15 запусков и до 30 примеров строк в каждом.</p>
   </main>
   <script>
     const KEY = 'estate-reach-fb-query-history-v3';
@@ -37,28 +37,31 @@
     }
     function render() {
       const history = readHistory();
-      document.querySelector('#count').textContent = `${history.length} saved ${history.length === 1 ? 'run' : 'runs'}`;
+      document.querySelector('#count').textContent = `Сохранено запусков: ${history.length}`;
       if (!history.length) {
-        host.innerHTML = '<p class="empty">No saved runs yet. Generate queries in the bulk generator and they will appear here.</p>';
+        host.innerHTML = '<p class="empty">История пока пуста. Сгенерируйте запросы в массовом генераторе — результаты появятся здесь.</p>';
         return;
       }
       host.innerHTML = history.map((run, index) => {
         const rows = Array.isArray(run.sample) ? run.sample : [];
-        const date = run.date && !Number.isNaN(Date.parse(run.date)) ? new Date(run.date).toLocaleString() : 'Date unavailable';
-        const summary = `${date} · ${escapeHtml(run.region || '—')} · ${Number(run.count) || rows.length} generated · ${escapeHtml(run.category || 'all categories')}`;
+        const date = run.date && !Number.isNaN(Date.parse(run.date)) ? new Date(run.date).toLocaleString('ru-RU') : 'Дата не указана';
+        const summary = `${date} · ${escapeHtml(run.region || '—')} · ${Number(run.count) || rows.length} запросов · ${escapeHtml(run.category || 'все категории')}`;
         const tableRows = rows.map(row => {
-          const query = escapeHtml(row.query || '');
+          const queryText = String(row.query || '');
           const location = escapeHtml([row.location, row.state, row.country].filter(Boolean).join(', '));
-          const links = [['Groups', row.groups], ['Posts', row.posts], ['Google', row.google]]
+          const query = escapeHtml(queryText);
+          const groupsUrl = row.groups || `https://www.facebook.com/search/groups/?q=${encodeURIComponent(queryText)}`;
+          const postsUrl = row.posts || `https://www.facebook.com/search/posts/?q=${encodeURIComponent(queryText)}`;
+          const links = [['Группы Facebook ↗', groupsUrl], ['Посты Facebook ↗', postsUrl], ['Google ↗', row.google]]
             .map(([label, href]) => { const safe = safeHref(href); return safe ? `<a href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer">${label}</a>` : ''; })
             .filter(Boolean).join('');
-          return `<tr><td>${location || '—'}</td><td>${escapeHtml(row.category || '—')}</td><td class="query">${query || '—'}</td><td class="links">${links || '—'}</td></tr>`;
+          return `<tr><td>${location || '—'}</td><td>Недвижимость · ${escapeHtml(row.category || '—')}</td><td class="query">${query || '—'}</td><td class="links">${links || '—'}</td></tr>`;
         }).join('');
-        return `<details class="batch" ${index === 0 ? 'open' : ''}><summary><span class="batch-title">Run ${history.length - index}</span><span class="batch-meta">${summary} · showing ${rows.length} saved rows</span></summary><div class="batch-content">${rows.length ? `<div class="table-wrap"><table><thead><tr><th>Location</th><th>Category</th><th>Search query</th><th>Search links</th></tr></thead><tbody>${tableRows}</tbody></table></div>` : '<p class="empty">This run has no saved preview rows.</p>'}</div></details>`;
+        return `<details class="batch" ${index === 0 ? 'open' : ''}><summary><span class="batch-title">Запуск ${history.length - index}</span><span class="batch-meta">${summary} · показано строк: ${rows.length}</span></summary><div class="batch-content">${rows.length ? `<div class="table-wrap"><table><thead><tr><th>Локация</th><th>Категория</th><th>Запрос</th><th>Ссылки</th></tr></thead><tbody>${tableRows}</tbody></table></div>` : '<p class="empty">В этом запуске нет сохранённых строк.</p>'}</div></details>`;
       }).join('');
     }
     document.querySelector('#clear').addEventListener('click', () => {
-      if (!readHistory().length || !window.confirm('Clear all saved generator history from this browser?')) return;
+      if (!readHistory().length || !window.confirm('Очистить всю сохранённую историю генераций в этом браузере?')) return;
       localStorage.removeItem(KEY);
       render();
     });
