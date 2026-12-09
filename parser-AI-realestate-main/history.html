@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f7f3"><title>История недвижимости — EstateReach</title>
+<style>
+:root{color-scheme:light;--ink:#17231e;--muted:#758079;--paper:#f6f7f3;--line:#e6e9e3;--green:#235c45;--card:#fff}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:1120px;margin:auto;padding:32px 20px 64px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.top a{color:var(--green)}.brand{font-weight:800;text-decoration:none}h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0 0 8px}.intro,.muted{color:var(--muted)}.intro{margin:0 0 24px}.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0}.button{border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}.button.danger{color:#9e3026}.batch{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:14px 0;overflow:hidden}.batch summary{cursor:pointer;padding:16px 18px;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}.batch summary::-webkit-details-marker{display:none}.batch summary:after{content:'＋';color:var(--green);font-size:20px}.batch[open] summary:after{content:'−'}.batch-title{font-weight:700}.batch-meta{color:var(--muted);font-size:14px}.table-wrap{overflow:auto;padding:0 18px 18px}table{width:100%;border-collapse:collapse;min-width:740px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f8f9f6;font-size:13px;color:var(--muted)}tr:last-child td{border-bottom:0}.query{min-width:230px}.links{white-space:nowrap}.links a{margin-right:10px}.notice{font-size:13px;color:var(--muted);margin:18px 0}.empty{padding:22px;background:#fff;border:1px solid var(--line);border-radius:12px;color:var(--muted)}@media(max-width:600px){main{padding:22px 14px 48px}.top,.batch summary{align-items:flex-start}.batch summary{flex-direction:column}.batch summary:after{position:absolute;right:30px}.batch{position:relative}.actions{align-items:flex-start}.links a{display:inline-block}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><a class="brand" href="/">⌂ EstateReach</a><nav><a href="/bulk-queries">Назад к генератору</a> · <a href="/queries">Конструктор запросов</a></nav></header>
+<h1>История запросов недвижимости</h1>
+<p class="intro">Сохранённые запуски генератора в этом браузере.</p>
+<div class="actions"><h2 id="count">Загрузка истории…</h2><button class="button danger" id="clear" type="button">Очистить историю</button></div>
+<section id="history" aria-live="polite"></section>
+<p class="notice">История хранится только в localStorage этого браузера. Сохраняется до 15 запусков.</p>
+</main>
+<script>
+const KEY='estate-reach-fb-query-history-v3';
+const host=document.querySelector('#history');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function safeHref(v){try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return''}}
+function read(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[]}catch{return[]}}
+function render(){const history=read();document.querySelector('#count').textContent=`Сохранено запусков: ${history.length}`;if(!history.length){host.innerHTML='<p class="empty">История пока пуста. Сгенерируйте запросы в массовом генераторе — результаты появятся здесь.</p>';return}host.innerHTML=history.map((run,index)=>{const rows=Array.isArray(run.sample)?run.sample:[];const date=run.date&&!Number.isNaN(Date.parse(run.date))?new Date(run.date).toLocaleString('ru-RU'):'Дата не указана';const meta=`${date} · ${esc(run.region||'—')} · ${Number(run.count)||rows.length} запросов · ${esc(run.category||'все категории')}`;const tr=rows.map(row=>{const qt=String(row.query||''),location=esc([row.location,row.state,row.country].filter(Boolean).join(', ')),q=esc(qt);const links=[['Группы Facebook ↗',row.groups||`https://www.facebook.com/search/groups/?q=${encodeURIComponent(qt)}`],['Посты Facebook ↗',row.posts||`https://www.facebook.com/search/posts/?q=${encodeURIComponent(qt)}`],['Google ↗',row.google]].map(([label,href])=>{const safe=safeHref(href);return safe?`<a href="${esc(safe)}" target="_blank" rel="noopener noreferrer">${label}</a>`:''}).filter(Boolean).join('');return`<tr><td>${location||'—'}</td><td>Недвижимость · ${esc(row.category||'—')}</td><td class="query">${q||'—'}</td><td class="links">${links||'—'}</td></tr>`}).join('');return`<details class="batch" ${index===0?'open':''}><summary><span class="batch-title">Запуск ${history.length-index}</span><span class="batch-meta">${meta} · показано ${rows.length} строк</span></summary><div class="table-wrap"><table><thead><tr><th>Локация</th><th>Категория</th><th>Запрос</th><th>Ссылки</th></tr></thead><tbody>${tr||'<tr><td colspan="4">Нет примеров для этого запуска.</td></tr>'}</tbody></table></div></details>`}).join('')}
+document.querySelector('#clear').addEventListener('click',()=>{if(!read().length||!confirm('Очистить всю историю генераций?'))return;localStorage.removeItem(KEY);render()});
+window.addEventListener('storage',e=>{if(e.key===KEY)render()});render();
+</script>
+</body>
+</html>
